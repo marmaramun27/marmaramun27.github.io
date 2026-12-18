@@ -70,7 +70,7 @@ em{font-style:normal;font-family:inherit;font-weight:inherit;color:var(--lilac)}
 .hero-mark{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;padding:96px var(--pad) 40px}
 .emblem{position:relative;width:clamp(170px,27vh,310px);aspect-ratio:795/1122;filter:drop-shadow(0 0 40px rgba(206,204,212,.35))}
 .emblem img{width:100%;height:100%}
-.shine{position:absolute;inset:0;-webkit-mask:url(assets/img/logo-emblem.webp) center/contain no-repeat;mask:url(assets/img/logo-emblem.webp) center/contain no-repeat;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.85) 50%,transparent 65%);background-size:250% 100%;background-position:150% 0;mix-blend-mode:screen;animation:shine 3.2s .8s var(--ease) 1 both}
+.shine{position:absolute;inset:0;-webkit-mask:url(assets/img/logo-emblem.webp) center/contain no-repeat;mask:url(assets/img/logo-emblem.webp) center/contain no-repeat;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.85) 50%,transparent 65%);background-size:250% 100%;background-position:150% 0;mix-blend-mode:screen;animation:shine 5s 1.2s var(--ease) infinite}
 @keyframes shine{0%{background-position:150% 0}45%,100%{background-position:-60% 0}}
 .kicker{margin-top:30px}
 .title{font-family:var(--serif);font-weight:400;font-size:clamp(56px,10.5vw,170px);line-height:.92;letter-spacing:-.035em;margin-top:14px;white-space:nowrap}
@@ -687,7 +687,6 @@ em{font-style:normal;font-family:inherit;font-weight:inherit;color:var(--lilac)}
 
 /* watermark in the side margins of long sections: full strength outside the content
    column, faint behind it (--mid), always only under the pointer */
-.sfp.is-idle .sfp-row{animation-play-state:paused}
 .history,.pg-sec{position:relative}
 .history>.wrap,.pg-sec>.wrap{position:relative;z-index:1}
 .sfp-side{z-index:0;--e:max(var(--pad),calc(50% - var(--max) / 2));
@@ -1179,8 +1178,66 @@ html:not(.sfp-live) [data-sfp]{display:none}
   .countdown small{font-size:10px;letter-spacing:.06em}
 }
 
+/* ---------- watermark v5: one pattern across the whole page ----------
+   the lines stand on a page-wide grid (main.js), so the motto never breaks between two sections */
+.sfp .sfp-lines,.sfp-side .sfp-lines{inset:0 -10% auto;display:block;transform:none}
+.sfp-line{position:absolute;left:0;right:0;transform:rotate(-6deg)}
+/* quieter behind the emblem and the title, off the date and the countdown */
+.hero .sfp:not(.sfp-side){
+  -webkit-mask-image:radial-gradient(circle var(--r) at var(--sx,-999px) var(--sy,-999px),rgba(0,0,0,var(--son,0)) 0%,rgba(0,0,0,calc(.55 * var(--son,0))) 42%,transparent 100%),
+    radial-gradient(ellipse 42% 28% at 50% 66%,rgba(0,0,0,.08) 50%,#000 100%),
+    radial-gradient(ellipse var(--a0w,1px) var(--a0h,1px) at var(--a0x,-999px) var(--a0y,-999px),rgba(0,0,0,.08) 60%,#000 100%),
+    radial-gradient(ellipse var(--a1w,1px) var(--a1h,1px) at var(--a1x,-999px) var(--a1y,-999px),transparent 78%,#000 100%);
+          mask-image:radial-gradient(circle var(--r) at var(--sx,-999px) var(--sy,-999px),rgba(0,0,0,var(--son,0)) 0%,rgba(0,0,0,calc(.55 * var(--son,0))) 42%,transparent 100%),
+    radial-gradient(ellipse 42% 28% at 50% 66%,rgba(0,0,0,.08) 50%,#000 100%),
+    radial-gradient(ellipse var(--a0w,1px) var(--a0h,1px) at var(--a0x,-999px) var(--a0y,-999px),rgba(0,0,0,.08) 60%,#000 100%),
+    radial-gradient(ellipse var(--a1w,1px) var(--a1h,1px) at var(--a1x,-999px) var(--a1y,-999px),transparent 78%,#000 100%)}
+/* the foot of the page: the light sinks into the dark as it goes down */
+.sfp-foot{
+  -webkit-mask-image:radial-gradient(circle var(--r) at var(--sx,-999px) var(--sy,-999px),rgba(0,0,0,var(--son,0)) 0%,rgba(0,0,0,calc(.55 * var(--son,0))) 42%,transparent 100%),var(--holes,linear-gradient(#000,#000)),linear-gradient(180deg,rgba(0,0,0,.75),rgba(0,0,0,.28) 55%,rgba(0,0,0,.18));
+          mask-image:radial-gradient(circle var(--r) at var(--sx,-999px) var(--sy,-999px),rgba(0,0,0,var(--son,0)) 0%,rgba(0,0,0,calc(.55 * var(--son,0))) 42%,transparent 100%),var(--holes,linear-gradient(#000,#000)),linear-gradient(180deg,rgba(0,0,0,.75),rgba(0,0,0,.28) 55%,rgba(0,0,0,.18));
+  -webkit-mask-size:auto,100% 100%,100% 100%;mask-size:auto,100% 100%,100% 100%}
+
+/* the emblem and the name keep their moving shine; both rest once the hero has scrolled away */
+@keyframes chrome{to{background-position:-200% 0}}
+.title .chrome{animation:chrome 9s linear infinite}
+.off .shine,.off .chrome{animation-play-state:paused}
+
+/* apply: every link sits in its own box */
+.role-go{width:100%;box-sizing:border-box;justify-content:space-between;gap:14px;min-height:52px;margin-top:0;padding:12px 18px;border:1px solid color-mix(in srgb,var(--lilac) 45%,transparent);border-radius:12px;background:color-mix(in srgb,var(--lilac) 6%,transparent);line-height:1.3;transition:background .25s,color .25s,border-color .25s}
+.role-go:hover,.role-go:focus-visible{gap:14px;background:var(--lilac);border-color:var(--lilac);color:var(--bg)}
+.role-go .ic{flex:none}
+@media (prefers-reduced-motion:reduce){.title .chrome,.shine{animation:none}}
+/* the outermost pixel of a masked layer can leak faint letter specks: trim it */
+.sfp{clip-path:inset(1px)}
+/* where the link text wraps to two lines, every box in the row keeps the same height */
+@media (min-width:561px) and (max-width:1320px){.role-go{min-height:66px}}
+/* solid cards: the light passes behind them, never through their text */
+.role{background:color-mix(in srgb,var(--ink) 3%,var(--bg))}
+
 /* burgundy site: committee emblems in neutral chrome, not UN blue */
 .cg-logo img,.dlg-logo img{filter:grayscale(1) brightness(1.3)}
 /* a quiet chrome sheen behind the emblem and deeper burgundy at the edges, no bright red */
 .hero .glow{background:radial-gradient(34% 30% at 50% 38%,rgba(214,211,220,.13),transparent 72%),radial-gradient(75% 70% at 50% 45%,transparent 45%,rgba(12,0,3,.5) 100%)}
 .emblem{filter:drop-shadow(0 0 34px rgba(214,211,220,.2))}
+
+/* ---------- burgundy is the colour; navy chrome only in the shadows and the small metal ----------
+   navy lives in: the halo behind the emblem, the pointer light, the shadow under the cards,
+   the countdown plates and the emblem's laurel. Nothing else. */
+:root{--navy-chrome:linear-gradient(158deg,#263a66 0%,#142344 26%,#0c1730 58%,#101d3b 100%);
+  --wine:linear-gradient(165deg,#3d0816 0%,#300511 45%,#2a040d 100%);
+  --blue-shade:0 22px 48px -20px rgba(38,66,138,.6)}
+.role,.cg,.day,.past-item .last-ed,.last-ed,.con-mail,.com-dlg,.dlg-x{background:var(--wine);box-shadow:inset 0 1px 0 rgba(236,232,240,.09),var(--blue-shade)}
+.countdown>div{background:var(--navy-chrome);border-color:rgba(176,194,226,.26);box-shadow:inset 0 1px 0 rgba(214,226,248,.16)}
+/* hero: the navy shade behind the emblem, burgundy all around it */
+.hero .glow{background:radial-gradient(30% 30% at 50% 37%,rgba(44,72,134,.55),rgba(24,38,82,.26) 55%,transparent 82%),
+  radial-gradient(75% 70% at 50% 45%,transparent 45%,rgba(12,0,3,.5) 100%)}
+.emblem{filter:drop-shadow(0 0 30px rgba(150,178,232,.26))}
+/* the light behind Strive for Perfection glows navy; the letters stay chrome */
+.sfp.sfp,.hero .sfp.sfp:not(.sfp-side){background:radial-gradient(circle var(--r) at var(--sx,-999px) var(--sy,-999px),rgba(62,100,196,calc(.46 * var(--son,0))),transparent 78%)}
+/* nothing is ever drawn outside the circle of light, so no stray letter tips at the section edges */
+.sfp.sfp{clip-path:circle(var(--r) at var(--sx,-999px) var(--sy,-999px))}
+.letter-sec::before{background:radial-gradient(50% 45% at 18% 22%,rgba(36,60,118,.26),transparent 72%)}
+.letter-sec.flip::before{background:radial-gradient(50% 45% at 82% 22%,rgba(36,60,118,.26),transparent 72%)}
+/* the page ends in deeper burgundy with a navy shade rising from the bottom edge */
+.foot{background:radial-gradient(70% 70% at 50% 112%,rgba(38,62,124,.42),transparent 75%),linear-gradient(180deg,#24020a,#190107)}

@@ -337,9 +337,9 @@
     const PHRASE = 'STRIVE FOR PERFECTION';
     // text blocks (the innermost ones) the light should only glance over
     const TEXT = 'h1,h2,h3,h4,p,li,dt,dd,blockquote,address,label,figcaption,.btn,.chip,.countdown,.cc-n,.cc-ag,.cc-go,.sch-t,.sch-w,.yr,.nm,.dt';
-    const MID = .2;
+    const MID = .06;
     // whole lists the light dims over as one block (the committee grids, the Past Conferences list)
-    const ZONES = '[data-com-grid],[data-past]', ZONE = .16;
+    const ZONES = '[data-com-grid],[data-past]', ZONE = .06;
     // the dimming map: an SVG the size of the section, light everywhere except soft grey boxes
     // behind the text and the lists. Positions are relative to the section, so scrolling never
     // changes it; it is redrawn only when the section's layout changes.
@@ -349,7 +349,7 @@
       const box = (t, v) => {
         const b = t.getBoundingClientRect();
         if (!b.width || !b.height) return '';
-        const q = [Math.round(b.left - hr.left - 10), Math.round(b.top - hr.top - 8), Math.round(b.width + 20), Math.round(b.height + 16), v];
+        const q = [Math.round(b.left - hr.left - 16), Math.round(b.top - hr.top - 12), Math.round(b.width + 32), Math.round(b.height + 24), v];
         el.__boxes.push(q);
         return q.join(',') + ';';
       };
@@ -386,16 +386,35 @@
         });
       });
     };
-    sfps.forEach(el => {
-      const rows = el.classList.contains('sfp-foot') ? 5 : el.classList.contains('sfp-side') ? Math.max(6, Math.ceil(el.parentElement.offsetHeight / 140)) : 9;
+    // one pattern for the whole page: every line sits on a page-wide grid, so a section draws
+    // exactly the piece of the pattern that belongs to it and the motto runs on across the
+    // line between two sections instead of starting again
+    const CYCLE = 4; // lines repeat (direction, offset) every four
+    let pitch = 0;
+    const lay = () => {
+      const W = document.documentElement.clientWidth;
+      const fs = Math.min(76, Math.max(40, W * .046));
+      pitch = Math.round(fs * 1.75);
       // only as many phrases as the width needs: very wide rows are costly to redraw and flicker on Mac
-      const fs = Math.min(76, Math.max(40, innerWidth * .046)), phraseW = fs * 21;
-      const n = Math.max(2, Math.ceil(el.parentElement.offsetWidth * 1.35 / phraseW));
+      const n = Math.max(2, Math.ceil(W * 1.35 / (fs * 21)));
       const line = Array(n).fill(PHRASE).join('<i>✦</i>') + '<i>✦</i>';
-      let html = '';
-      for (let i = 0; i < rows; i++) html += `<div class="sfp-row" style="--dir:${i % 2 ? 1 : -1};--off:${(i * 37) % 100};--dur:${15 * n}s"><span>${line}</span><span>${line}</span></div>`;
-      el.innerHTML = `<div class="sfp-layer"><div class="sfp-lines">${html}</div></div><div class="sfp-layer sfp-core"><div class="sfp-lines">${html}</div></div>`;
-      el.__p = { x: -999, y: -999, tx: -999, ty: -999, on: 0, ton: 0 };
+      sfps.forEach(el => {
+        const count = Math.ceil(el.parentElement.offsetHeight / pitch) + CYCLE + 4;
+        const key = [pitch, n, count].join();
+        if (key === el.__key) return;
+        el.__key = key; el.__a = null; el.__off = null;
+        let html = '';
+        for (let k = -2; k < count - 2; k++) {
+          const c = (k + CYCLE) % CYCLE;
+          html += `<div class="sfp-line" style="top:${k * pitch}px"><div class="sfp-row" style="--dir:${c % 2 ? 1 : -1};--off:${(c * 37) % 100};--dur:${15 * n}s"><span>${line}</span><span>${line}</span></div></div>`;
+        }
+        el.innerHTML = `<div class="sfp-layer"><div class="sfp-lines">${html}</div></div><div class="sfp-layer sfp-core"><div class="sfp-lines">${html}</div></div>`;
+        el.__l = $$('.sfp-lines', el);
+      });
+    };
+    lay();
+    sfps.forEach(el => {
+      el.classList.add('is-idle');
       // the text this field sits behind: the light dims over these, and only these
       el.__t = $$(TEXT, el.parentElement).filter(t => !t.closest('[data-sfp]') && !$(TEXT, t));
     });
@@ -405,58 +424,75 @@
     const ro = new ResizeObserver(es => es.forEach(e => sfps.forEach(el => {
       if (el.parentElement !== e.target) return;
       clearTimeout(later.get(el));
-      later.set(el, setTimeout(() => redraw.add(el), 260));
+      later.set(el, setTimeout(() => { lay(); redraw.add(el); }, 260));
     })));
     sfps.forEach(el => { ro.observe(el.parentElement); redraw.add(el); });
-    addEventListener('resize', () => sfps.forEach(el => redraw.add(el)));
+    addEventListener('resize', () => { lay(); sfps.forEach(el => redraw.add(el)); });
     if (document.fonts) document.fonts.ready.then(() => sfps.forEach(el => redraw.add(el)));
     const host = el => el.parentElement;
     let mx = -1, my = -1;
+    // one light for the whole page, in screen coordinates, shared by every section
+    const L = { x: 0, y: 0, on: 0 };
     const aim = () => {
       if (mx < 0) return;
-      // the header bar is never lit: the light only lives below it
-      const navB = nav ? nav.getBoundingClientRect().bottom : 0;
-      // the light's reach: a section within this distance of the pointer lights up too, so the
-      // circle runs on across the line between two sections instead of being cut in half there
-      const reach = Math.min(320, Math.max(200, innerWidth * .19));
+      // keep the light off the elements listed in data-avoid (the emblem and the countdown)
+      // groups are split by "|"; "a+b" makes one hole around both elements
       sfps.forEach(el => {
-        const r = host(el).getBoundingClientRect(), p = el.__p;
-        const dx = Math.max(r.left - mx, 0, mx - r.right), dy = Math.max(r.top - my, 0, my - r.bottom);
-        const inside = my >= navB && my <= innerHeight && r.bottom > navB && r.top < innerHeight && Math.hypot(dx, dy) < reach;
-        p.tx = mx - r.left; p.ty = my - r.top; p.ton = inside ? 1 : 0;
-        // keep the light off the elements listed in data-avoid (the emblem and the countdown)
-        // groups are split by "|"; "a+b" makes one hole around both elements
-        if (el.dataset.avoid) el.dataset.avoid.split('|').forEach((grp, i) => {
+        if (!el.dataset.avoid) return;
+        const r = host(el).getBoundingClientRect();
+        if (r.bottom < 0 || r.top > innerHeight) return;
+        el.dataset.avoid.split('|').forEach((grp, i) => {
           const rs = grp.split('+').map(s => document.querySelector(s)).filter(Boolean).map(a => a.getBoundingClientRect());
           if (!rs.length) return;
-          const L = Math.min(...rs.map(q => q.left)), T = Math.min(...rs.map(q => q.top));
-          const b = { left: L, top: T, width: Math.max(...rs.map(q => q.right)) - L, height: Math.max(...rs.map(q => q.bottom)) - T };
-          el.style.setProperty(`--a${i}x`, `${(b.left + b.width / 2 - r.left).toFixed(0)}px`);
-          el.style.setProperty(`--a${i}y`, `${(b.top + b.height / 2 - r.top).toFixed(0)}px`);
-          el.style.setProperty(`--a${i}w`, `${(b.width * .8 + 50).toFixed(0)}px`);
-          el.style.setProperty(`--a${i}h`, `${(b.height * .8 + 50).toFixed(0)}px`);
+          const l = Math.min(...rs.map(q => q.left)), tp = Math.min(...rs.map(q => q.top));
+          const w = Math.max(...rs.map(q => q.right)) - l, h = Math.max(...rs.map(q => q.bottom)) - tp;
+          el.style.setProperty(`--a${i}x`, `${(l + w / 2 - r.left).toFixed(0)}px`);
+          el.style.setProperty(`--a${i}y`, `${(tp + h / 2 - r.top).toFixed(0)}px`);
+          el.style.setProperty(`--a${i}w`, `${(w * .8 + 50).toFixed(0)}px`);
+          el.style.setProperty(`--a${i}h`, `${(h * .8 + 50).toFixed(0)}px`);
         });
-        // the light appears right under the pointer, never sweeping in from where it last was
-        if (inside && p.on < .05) { p.x = p.tx; p.y = p.ty; }
       });
     };
     addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; aim(); }, { passive: true });
-    // scrolling moves the page under a still pointer: keep the light under it
     addEventListener('scroll', aim, { passive: true });
-    document.addEventListener('pointerleave', () => { mx = -1; sfps.forEach(el => el.__p.ton = 0); });
+    document.addEventListener('pointerleave', () => { mx = -1; });
     const tick = () => {
-      if (redraw.size) { redraw.forEach(draw); redraw.clear(); }
-      sfps.forEach(el => {
-        const p = el.__p;
-        // sleep while the light is off, so off-screen rows stop drifting
-        if (p.ton === 0 && p.on < .004) { if (!el.classList.contains('is-idle')) { p.on = 0; el.style.setProperty('--son', 0); el.classList.add('is-idle'); } return; }
-        el.classList.remove('is-idle');
-        p.x += (p.tx - p.x) * .12; p.y += (p.ty - p.y) * .12; p.on += (p.ton - p.on) * .08;
-        el.style.setProperty('--sx', `${p.x.toFixed(1)}px`);
-        el.style.setProperty('--sy', `${p.y.toFixed(1)}px`);
-        el.style.setProperty('--son', p.on.toFixed(3));
-      });
       requestAnimationFrame(tick);
+      if (redraw.size) { redraw.forEach(draw); redraw.clear(); }
+      // the header bar is never lit: the light only lives below it
+      const navB = nav ? nav.getBoundingClientRect().bottom : 0;
+      const want = mx >= 0 && my >= navB ? 1 : 0;
+      if (want) {
+        // the light appears right under the pointer, never sweeping in from where it last was
+        if (L.on < .05) { L.x = mx; L.y = my; }
+        L.x += (mx - L.x) * .12; L.y += (my - L.y) * .12;
+      }
+      L.on += (want - L.on) * .08;
+      if (!want && L.on < .004) L.on = 0;
+      const reach = Math.min(320, Math.max(200, innerWidth * .19));
+      const rects = sfps.map(el => host(el).getBoundingClientRect());
+      sfps.forEach((el, i) => {
+        const r = rects[i];
+        const dx = Math.max(r.left - L.x, 0, L.x - r.right), dy = Math.max(r.top - L.y, 0, L.y - r.bottom);
+        const live = L.on > 0 && r.bottom > navB && r.top < innerHeight && Math.hypot(dx, dy) < reach;
+        if (!live) {
+          // sleep while the light is elsewhere: nothing is drawn and nothing drifts
+          if (!el.classList.contains('is-idle')) { el.classList.add('is-idle'); (el.__a || []).forEach(a => a.pause()); }
+          return;
+        }
+        // hold the lines to the page: shift this section's copy by where the section sits in it
+        const C = CYCLE * pitch, off = -(((r.top + scrollY) % C + C) % C);
+        if (off !== el.__off) { el.__off = off; el.__l.forEach(l => { l.style.transform = `translateY(${off.toFixed(1)}px)`; }); }
+        if (el.classList.contains('is-idle') || !el.__a) {
+          el.classList.remove('is-idle');
+          // every section's drift runs on the same clock, so the letters meet at the seam
+          el.__a = el.__a || $$('.sfp-row', el).flatMap(q => q.getAnimations());
+          el.__a.forEach(a => { a.startTime = 0; });
+        }
+        el.style.setProperty('--sx', `${(L.x - r.left).toFixed(1)}px`);
+        el.style.setProperty('--sy', `${(L.y - r.top).toFixed(1)}px`);
+        el.style.setProperty('--son', L.on.toFixed(3));
+      });
     };
     requestAnimationFrame(tick);
   };
@@ -530,7 +566,9 @@
       const p = prog(hero);
       if (p !== lastHero) {
         lastHero = p;
-        if (emblem) emblem.classList.toggle('off', p > .45);
+        // at rest the emblem carries no transform, so it stays sharp on Retina screens
+        if (emblem) emblem.style.transform = p > 0 ? `perspective(900px) rotateY(${p * 70}deg)` : '';
+        mark.classList.toggle('off', p > .45);
         const t1 = ease(clamp(p / .42));
         mark.style.transform = t1 > 0 ? `translate(0,${-10 * t1}vh) scale(${1 - .22 * t1})` : '';
         mark.style.opacity = 1 - clamp(t1 * 1.25);
