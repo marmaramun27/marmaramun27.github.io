@@ -1235,9 +1235,24 @@ html:not(.sfp-live) [data-sfp]{display:none}
 .bar{background:linear-gradient(90deg,#5c1024,var(--wine-line))}
 .links a::after{height:2px;background:var(--wine-line)}
 .sch::before{background:var(--wine-line);opacity:.8}
-/* the shade behind the emblem: navy around, burgundy at the heart */
-.hero .glow{background:radial-gradient(26% 27% at 50% 37%,rgba(128,24,50,.5),rgba(86,14,34,.24) 55%,transparent 84%),
-  radial-gradient(46% 42% at 50% 42%,rgba(52,84,160,.26),transparent 74%)}
+/* no shade behind the emblem: it stands straight on the navy */
+.hero .glow{display:none}
+.emblem{width:clamp(210px,33vh,370px);aspect-ratio:824/980;filter:none}
+.brand img{width:clamp(40px,3.4vw,52px)}
+.foot-brand img{width:66px}
+@media (max-width:768px){.brand img{width:34px}}
+/* burgundy in the headings */
+:root{--rose:#b23e59;--rose-s:#d58b9b}
+.title em,.h2 em,.display em,.letter-h em,.last-head h3 em,.brand em,.foot-brand em{color:var(--rose)}
+.h2 .chrome{background:linear-gradient(100deg,#b0405a,#e0a3b0 45%,#b0405a 80%,#cf7388);-webkit-background-clip:text;background-clip:text}
+.brand em,.foot-brand em{color:#c4566f}
+.eyebrow,.kicker,.letter-h small,.foot h3,.foot h4{color:var(--rose-s)}
+.stats dd{color:var(--rose)}.stats dd span{color:var(--ink)}
+.past-item .yr{color:var(--rose)}
+/* hero: the light quietens over the whole middle as one soft area */
+.hero .sfp.sfp:not(.sfp-side){
+  -webkit-mask-image:radial-gradient(circle var(--r) at var(--sx,-999px) var(--sy,-999px),rgba(0,0,0,var(--son,0)) 0%,rgba(0,0,0,calc(.55 * var(--son,0))) 42%,transparent 100%),radial-gradient(ellipse 30% 66% at 50% 52%,rgba(0,0,0,.1) 60%,#000 100%),radial-gradient(ellipse 50% 17% at 50% 63%,rgba(0,0,0,.1) 66%,#000 100%);
+          mask-image:radial-gradient(circle var(--r) at var(--sx,-999px) var(--sy,-999px),rgba(0,0,0,var(--son,0)) 0%,rgba(0,0,0,calc(.55 * var(--son,0))) 42%,transparent 100%),radial-gradient(ellipse 30% 66% at 50% 52%,rgba(0,0,0,.1) 60%,#000 100%),radial-gradient(ellipse 50% 17% at 50% 63%,rgba(0,0,0,.1) 66%,#000 100%)}
 /* the light behind Strive for Perfection glows burgundy; the letters stay chrome */
 .sfp.sfp,.hero .sfp.sfp:not(.sfp-side){background:radial-gradient(circle var(--r) at var(--sx,-999px) var(--sy,-999px),rgba(158,32,64,calc(.46 * var(--son,0))),transparent 78%)}
 /* nothing is ever drawn outside the circle of light, so no stray letter tips at the section edges */

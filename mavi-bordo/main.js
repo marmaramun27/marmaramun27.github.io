@@ -337,9 +337,9 @@
     const PHRASE = 'STRIVE FOR PERFECTION';
     // text blocks (the innermost ones) the light should only glance over
     const TEXT = 'h1,h2,h3,h4,p,li,dt,dd,blockquote,address,label,figcaption,.btn,.chip,.countdown,.cc-n,.cc-ag,.cc-go,.sch-t,.sch-w,.yr,.nm,.dt';
-    const MID = .06;
+    const MID = .1;
     // whole lists the light dims over as one block (the committee grids, the Past Conferences list)
-    const ZONES = '[data-com-grid],[data-past]', ZONE = .06;
+    const ZONES = '[data-com-grid],[data-past]', ZONE = .1;
     // the dimming map: an SVG the size of the section, light everywhere except soft grey boxes
     // behind the text and the lists. Positions are relative to the section, so scrolling never
     // changes it; it is redrawn only when the section's layout changes.
@@ -349,7 +349,7 @@
       const box = (t, v) => {
         const b = t.getBoundingClientRect();
         if (!b.width || !b.height) return '';
-        const q = [Math.round(b.left - hr.left - 16), Math.round(b.top - hr.top - 12), Math.round(b.width + 32), Math.round(b.height + 24), v];
+        const q = [Math.round(b.left - hr.left - 28), Math.round(b.top - hr.top - 24), Math.round(b.width + 56), Math.round(b.height + 48), v];
         el.__boxes.push(q);
         return q.join(',') + ';';
       };
@@ -357,6 +357,14 @@
       const zones = $$(ZONES, host);
       const rects = zones.map(z => box(z, ZONE)).join('') +
         el.__t.filter(t => !t.closest(ZONES)).map(t => box(t, MID)).join('');
+      const near = (a, b) => a[0] < b[0] + b[2] + 150 && b[0] < a[0] + a[2] + 150 && a[1] < b[1] + b[3] + 130 && b[1] < a[1] + a[3] + 130;
+      for (let i = 0; i < el.__boxes.length; i++) for (let j = i + 1; j < el.__boxes.length; j++) {
+        const a = el.__boxes[i], b = el.__boxes[j];
+        if (!near(a, b)) continue;
+        const l = Math.min(a[0], b[0]), tp = Math.min(a[1], b[1]);
+        el.__boxes[i] = [l, tp, Math.max(a[0] + a[2], b[0] + b[2]) - l, Math.max(a[1] + a[3], b[1] + b[3]) - tp, Math.min(a[4], b[4])];
+        el.__boxes.splice(j, 1); i = -1; break;
+      }
       const S = .5, W = Math.ceil(hr.width * S), H = Math.ceil(hr.height * S);
       if (rects === el.__sig && W === el.__w && H === el.__hh) return;
       el.__sig = rects; el.__w = W; el.__hh = H;
@@ -365,7 +373,7 @@
       c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
       // each box takes light away by (1 - its level), drawn as a soft shadow cast from off the canvas
       c.globalCompositeOperation = 'destination-out';
-      c.shadowBlur = 16; c.shadowOffsetX = W + 400;
+      c.shadowBlur = 34; c.shadowOffsetX = W + 400;
       for (const [x, y, w, h, v] of el.__boxes) {
         c.shadowColor = `rgba(0,0,0,${(1 - v).toFixed(3)})`;
         c.beginPath();
