@@ -45,8 +45,6 @@
     if (set) box.innerHTML = set.items.map((c, i) => `<button type="button" data-com="${key}:${i}" data-brief>${esc(c.n)}</button>`).join('');
   });
 
-  // example chairs until each committee's own chairs are announced (set `chairs` in committees.js)
-  const CHAIRS = ['Tan Önyürü', 'Cemre Yüksel'];
   const dlg = $('#com-dlg'), dlgIn = dlg && $('[data-dlg]', dlg);
   // brief: a past edition's committee, its agenda item and board only
   const openCom = (ref, brief) => {
@@ -68,10 +66,14 @@
       </div>
       ${c.about && !brief ? `<div class="dlg-about">${c.about.map(p => `<p>${esc(p)}</p>`).join('')}</div>` : ''}
       ${c.board ? `<div class="dlg-board"><p class="dlg-k">Board members</p><ul>${c.board.map(b => `<li>${esc(b)}</li>`).join('')}</ul></div>` : ''}
-      ${brief ? '' : `<div class="dlg-chairs">
+      ${c.board ? '' : `<div class="dlg-chairs">
         <p class="dlg-k">Chairs</p>
-        <ul>${(c.chairs || CHAIRS).map(n => `<li><span class="chair-av" aria-hidden="true">${esc(n.split(' ').map(w => w[0]).join('').slice(0, 2))}</span><span>${esc(n)}</span></li>`).join('')}</ul>
+        ${!(c.chairs && c.chairs.length) ? `<p class="dlg-soon">${brief ? 'Coming soon' : 'To be announced'}</p>` : `<ul>${c.chairs.map(n => `<li><span class="chair-av" aria-hidden="true">${esc(n.split(' ').map(w => w[0]).join('').slice(0, 2))}</span><span>${esc(n)}</span></li>`).join('')}</ul>`}
       </div>`}
+      ${brief ? `<div class="dlg-res">
+        <p class="dlg-k">Resolution Paper</p>
+        ${c.resolution ? `<a class="btn" href="${esc(c.resolution)}" target="_blank" rel="noopener">Read the resolution</a>` : '<p class="dlg-soon">Coming soon</p>'}
+      </div>` : ''}
       ${c.guide && !brief ? `<div class="dlg-act">
         <a class="btn" href="${c.guide}" target="_blank" rel="noopener">Study Guide</a>
         <a class="btn btn-ghost" href="${c.rop}" target="_blank" rel="noopener">Rules of Procedure</a>
@@ -203,6 +205,7 @@
           <span class="cg-n">${esc(c.n)}</span>
           <span class="cg-full">${esc(c.full || '')}</span>
           <span class="cg-ag"><b>${c.open ? 'Open agenda' : 'Agenda item'}</b>${esc(c.ag)}</span>
+          <span class="cg-chairs"><b>Chairs</b>${c.chairs && c.chairs.length ? c.chairs.map(esc).join(', ') : '<i>To be announced</i>'}</span>
         </button>
         <div class="cg-act">
           <a href="${c.guide}" target="_blank" rel="noopener">Study Guide</a>

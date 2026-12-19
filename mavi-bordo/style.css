@@ -1216,48 +1216,56 @@ html:not(.sfp-live) [data-sfp]{display:none}
 .role{background:color-mix(in srgb,var(--ink) 3%,var(--bg))}
 
 /* ---------- navy is the ground; burgundy chrome is the recurring detail ---------- */
-:root{--wine:linear-gradient(158deg,#6a1429 0%,#4b0c1c 34%,#35030f 66%,#45091a 100%);
-  --wine-hi:linear-gradient(158deg,#7d1c34 0%,#5c1024 40%,#450817 100%);
-  --wine-line:#a8465c;--wine-edge:rgba(226,190,200,.3);--wine-shade:0 22px 48px -20px rgba(122,18,44,.62)}
-::selection{background:#5c1024;color:#fff}
+:root{--wine:linear-gradient(158deg,#50202f 0%,#411b2b 34%,#2d121f 68%,#371624 100%);
+  --wine-hi:linear-gradient(158deg,#642a3c 0%,#512134 40%,#3b1727 100%);
+  --wine-line:#6b2c41;--wine-edge:#50202f;--wine-shade:0 10px 22px -14px rgba(122,36,64,.6);
+  --bloom:0 0 14px rgba(150,44,78,.5),0 0 38px rgba(150,44,78,.32)}
+::selection{background:#50202f;color:#fff}
 /* buttons and everything switched on */
 .btn:not(.btn-ghost),.filter.is-on,.role-go,.qa[open] .qa-x{background:var(--wine);color:#f7f3f4;border-color:var(--wine-edge)}
-.btn:not(.btn-ghost){box-shadow:inset 0 0 0 1px var(--wine-edge),inset 0 1px 0 rgba(255,235,240,.2)}
-.btn:not(.btn-ghost):hover{background:var(--wine-hi);box-shadow:inset 0 0 0 1px rgba(240,214,221,.55),inset 0 1px 0 rgba(255,235,240,.25)}
-.role-go:hover,.role-go:focus-visible{background:var(--wine-hi);color:#fff;border-color:rgba(240,214,221,.6)}
+.btn:not(.btn-ghost){box-shadow:inset 0 0 0 1px var(--wine-edge),var(--bloom)}
+.role-go,.qa[open] .qa-x{box-shadow:var(--bloom)}
+.btn:not(.btn-ghost):hover{background:var(--wine-hi);box-shadow:inset 0 0 0 1px #6b2c41,var(--bloom)}
+.role-go:hover,.role-go:focus-visible{background:var(--wine-hi);color:#fff;border-color:#6b2c41}
 /* the countdown plates */
-.countdown>div{background:var(--wine);border-color:var(--wine-edge);box-shadow:inset 0 1px 0 rgba(255,235,240,.18)}
+.countdown>div{background:var(--wine);border-color:var(--wine-edge);box-shadow:var(--bloom)}
 /* a burgundy shade under every card */
 .role,.cg,.day,.past-item .last-ed,.last-ed,.con-mail,.com-dlg{box-shadow:inset 0 1px 0 rgba(228,236,248,.08),var(--wine-shade)}
-.cg-logo,.dlg-logo{background:radial-gradient(70% 80% at 50% 40%,rgba(132,28,54,.42),transparent 72%)}
+.cg-logo,.dlg-logo{background:radial-gradient(circle closest-side at 50% 50%,rgba(122,36,64,.5),transparent 100%)}
 .role:hover,.cg:hover,.past-coms button:hover{border-color:var(--wine-line)}
 /* thin lines: page progress, current page, schedule */
-.bar{background:linear-gradient(90deg,#5c1024,var(--wine-line))}
-.links a::after{height:2px;background:var(--wine-line)}
-.sch::before{background:var(--wine-line);opacity:.8}
-/* no shade behind the emblem: it stands straight on the navy */
-.hero .glow{display:none}
+.bar{background:linear-gradient(90deg,#411b2b,var(--wine-line));box-shadow:var(--bloom)}
+.links a::after{height:3px;border-radius:3px;background:var(--wine-line);box-shadow:var(--bloom)}
+.sch::before{background:var(--wine-line);box-shadow:var(--bloom)}
 .emblem{width:clamp(210px,33vh,370px);aspect-ratio:824/980;filter:none}
 .brand img{width:clamp(40px,3.4vw,52px)}
 .foot-brand img{width:66px}
 @media (max-width:768px){.brand img{width:34px}}
-/* burgundy in the headings */
-:root{--rose:#b23e59;--rose-s:#d58b9b}
-.title em,.h2 em,.display em,.letter-h em,.last-head h3 em,.brand em,.foot-brand em{color:var(--rose)}
-.h2 .chrome{background:linear-gradient(100deg,#b0405a,#e0a3b0 45%,#b0405a 80%,#cf7388);-webkit-background-clip:text;background-clip:text}
-.brand em,.foot-brand em{color:#c4566f}
-.eyebrow,.kicker,.letter-h small,.foot h3,.foot h4{color:var(--rose-s)}
-.stats dd{color:var(--rose)}.stats dd span{color:var(--ink)}
-.past-item .yr{color:var(--rose)}
+/* red words are made like the countdown plates: the same dark red, no outline, no bloom */
+:root{--rose:#50202f}
+.title em,.h2 em,.display em,.letter-h em,.last-head h3 em,.brand em,.foot-brand em,.stats dd,.past-item .yr{color:var(--rose);font-weight:600}
+.title em{font-weight:700}
+.brand em,.foot-brand em,.past-item .yr{letter-spacing:.02em}
+/* phone header: the name keeps clear of the Apply button */
+@media (max-width:480px){.nav .brand{gap:7px}.nav .brand span{font-size:15px}.nav .btn-sm{padding-left:13px;padding-right:13px}}
+.stats dd span{font-weight:200}
+.h2 .chrome{background:none;color:var(--rose);-webkit-text-fill-color:currentColor}
+.stats dd span{color:var(--ink)}
 /* hero: the light quietens over the whole middle as one soft area */
 .hero .sfp.sfp:not(.sfp-side){
   -webkit-mask-image:radial-gradient(circle var(--r) at var(--sx,-999px) var(--sy,-999px),rgba(0,0,0,var(--son,0)) 0%,rgba(0,0,0,calc(.55 * var(--son,0))) 42%,transparent 100%),radial-gradient(ellipse 30% 66% at 50% 52%,rgba(0,0,0,.1) 60%,#000 100%),radial-gradient(ellipse 50% 17% at 50% 63%,rgba(0,0,0,.1) 66%,#000 100%);
           mask-image:radial-gradient(circle var(--r) at var(--sx,-999px) var(--sy,-999px),rgba(0,0,0,var(--son,0)) 0%,rgba(0,0,0,calc(.55 * var(--son,0))) 42%,transparent 100%),radial-gradient(ellipse 30% 66% at 50% 52%,rgba(0,0,0,.1) 60%,#000 100%),radial-gradient(ellipse 50% 17% at 50% 63%,rgba(0,0,0,.1) 66%,#000 100%)}
 /* the light behind Strive for Perfection glows burgundy; the letters stay chrome */
-.sfp.sfp,.hero .sfp.sfp:not(.sfp-side){background:radial-gradient(circle var(--r) at var(--sx,-999px) var(--sy,-999px),rgba(158,32,64,calc(.46 * var(--son,0))),transparent 78%)}
+.sfp.sfp,.hero .sfp.sfp:not(.sfp-side){background:radial-gradient(circle var(--r) at var(--sx,-999px) var(--sy,-999px),rgba(122,36,64,calc(.6 * var(--son,0))),transparent 78%)}
 /* nothing is ever drawn outside the circle of light, so no stray letter tips at the section edges */
 .sfp.sfp{clip-path:circle(var(--r) at var(--sx,-999px) var(--sy,-999px))}
-.letter-sec::before{background:radial-gradient(50% 45% at 18% 22%,rgba(112,20,44,.3),transparent 72%)}
-.letter-sec.flip::before{background:radial-gradient(50% 45% at 82% 22%,rgba(112,20,44,.3),transparent 72%)}
-/* the page ends with a burgundy shade rising from the bottom edge */
-.foot{border-top-color:rgba(168,70,92,.55);background:radial-gradient(75% 75% at 50% 112%,rgba(112,18,42,.5),transparent 76%)}
+.foot{border-top-color:#50202f}
+/* committee cards: chairs, under the agenda item */
+.cg-chairs{margin-top:auto;padding-top:14px;font-size:14px;line-height:1.5;color:var(--ink)}
+.cg-chairs b,.cg-chairs i{display:block;font-style:normal}
+.cg-chairs b{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:4px}
+.cg-chairs i,.dlg-soon{color:var(--muted)}
+.dlg-soon{margin-top:10px;font-size:15px}
+/* past committees: resolution paper */
+.dlg-res{margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
+.dlg-res .btn{margin-top:14px}

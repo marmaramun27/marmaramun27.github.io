@@ -1,4 +1,6 @@
 /* Committee data, taken from marmaramun.org (committee pages and past-conference pages).
+   To add chairs to a committee:            chairs: ['Name Surname', 'Name Surname'],
+   To add a past committee's resolution:    resolution: 'assets/docs/file-name.pdf',
    Edit here; the page builds the committee cards and the committee panel from this file. */
 window.MMUN_COMMITTEES = (() => {
   const RoP = 'https://www.marmaramun.org/_files/ugd/36001c_8f73989e16214f9393fbbd31addb4c72.pdf';
