@@ -1318,3 +1318,18 @@ html:not(.sfp-live) [data-sfp]{display:none}
 .form-back .ic{transform:rotate(180deg);margin:0}
 .form-done h2{font-family:var(--serif);font-weight:600;font-size:28px;letter-spacing:-.02em}
 button.btn{border:0}
+/* the big MarmaraMUN on the home page: the same silver chrome as the other headings */
+.title .chrome{background:var(--silver-chrome);-webkit-background-clip:text;background-clip:text;animation:none}
+/* contact: the Instagram logo stands in for its title */
+.con-card h3.con-logo{margin-bottom:2px}
+.con-logo .ic{width:34px;height:34px;margin:0;color:var(--ink)}
+/* "Previous Conferences" is longer: keep the whole menu on small laptops and tablets */
+@media (min-width:1025px) and (max-width:1099px){.links{gap:16px;font-size:14.5px}.nav-in{gap:18px}}
+/* committee panel: silver letters on burgundy chrome, burgundy letters on silver chrome */
+.dlg-act .btn{font-weight:600}
+.dlg-act .wh{background-image:var(--silver-soft)}
+.btn-silver{background:linear-gradient(172deg,#fff 0%,#e4e9f0 30%,#c3ccd9 49%,#b1bccb 52%,#d6dde7 72%,#f4f6f9 100%);box-shadow:inset 0 0 0 1px #c3ccd9}
+.btn-silver:hover{background:linear-gradient(172deg,#fff 0%,#f1f4f8 30%,#d3dae4 49%,#c3ccd9 52%,#e4e9f0 72%,#fff 100%);box-shadow:inset 0 0 0 1px #dfe5ee,0 8px 24px -10px rgba(0,0,0,.6)}
+.wine-t{background:linear-gradient(180deg,#5a2233 18%,#7a3047 40%,#3f1726 54%,#5e2436 66%,#7a3047 82%);-webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent}
+@media (forced-colors:active){.wine-t{background:none;color:CanvasText;-webkit-text-fill-color:currentColor}}

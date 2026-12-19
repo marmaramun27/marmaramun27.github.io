@@ -74,17 +74,17 @@
       </div>
       ${c.about && !brief ? `<div class="dlg-about">${c.about.map(p => `<p>${esc(p)}</p>`).join('')}</div>` : ''}
       ${c.board ? `<div class="dlg-board"><p class="dlg-k">Board members</p><ul>${c.board.map(b => `<li>${esc(b)}</li>`).join('')}</ul></div>` : ''}
-      ${c.board ? '' : `<div class="dlg-chairs">
+      ${c.board || !brief ? '' : `<div class="dlg-chairs">
         <p class="dlg-k">Chairs</p>
-        ${!(c.chairs && c.chairs.length) ? `<p class="dlg-soon">${brief ? 'Coming soon' : 'To be announced'}</p>` : `<ul>${c.chairs.map(n => `<li><span class="chair-av" aria-hidden="true">${esc(n.split(' ').map(w => w[0]).join('').slice(0, 2))}</span><span>${esc(n)}</span></li>`).join('')}</ul>`}
+        ${!(c.chairs && c.chairs.length) ? `<p class="dlg-soon">Coming soon</p>` : `<ul>${c.chairs.map(n => `<li><span class="chair-av" aria-hidden="true">${esc(n.split(' ').map(w => w[0]).join('').slice(0, 2))}</span><span>${esc(n)}</span></li>`).join('')}</ul>`}
       </div>`}
       ${brief ? `<div class="dlg-res">
         <p class="dlg-k">Resolution Paper</p>
         ${c.resolution ? `<a class="btn" href="${esc(c.resolution)}" target="_blank" rel="noopener">Read the resolution</a>` : '<p class="dlg-soon">Coming soon</p>'}
       </div>` : ''}
       ${c.guide && !brief ? `<div class="dlg-act">
-        <a class="btn" href="${c.guide}" target="_blank" rel="noopener">Study Guide</a>
-        <a class="btn btn-ghost" href="${c.rop}" target="_blank" rel="noopener">Rules of Procedure</a>
+        <a class="btn" href="${c.guide}" target="_blank" rel="noopener"><span class="wh">Study Guide</span></a>
+        <a class="btn btn-ghost btn-silver" href="${c.rop}" target="_blank" rel="noopener"><span class="wine-t">Rules of Procedure</span></a>
       </div>` : ''}`;
     dlg.showModal();
   };
@@ -232,7 +232,6 @@
           <span class="cg-n"><span class="wh">${esc(c.n)}</span></span>
           <span class="cg-full">${esc(c.full || '')}</span>
           <span class="cg-ag"><b>${c.open ? 'Open agenda' : 'Agenda item'}</b>${esc(c.ag)}</span>
-          <span class="cg-chairs"><b>Chairs</b>${c.chairs && c.chairs.length ? c.chairs.map(esc).join(', ') : '<i>To be announced</i>'}</span>
         </button>
         <div class="cg-act">
           <a href="${c.guide}" target="_blank" rel="noopener">Study Guide</a>
@@ -368,8 +367,8 @@
     // text blocks (the innermost ones) the light should only glance over
     const TEXT = 'h1,h2,h3,h4,p,li,dt,dd,blockquote,address,label,figcaption,.btn,.chip,.countdown,.cc-n,.cc-ag,.cc-go,.sch-t,.sch-w,.yr,.nm,.dt';
     const MID = .1;
-    // whole lists the light dims over as one block (the committee grids, the Past Conferences list)
-    const ZONES = '[data-com-grid],[data-past]', ZONE = .1;
+    // whole lists the light dims over as one block (the committee grids, the previous conferences list, the contact cards)
+    const ZONES = '[data-com-grid],[data-past],.con-card', ZONE = .1;
     // the dimming map: an SVG the size of the section, light everywhere except soft grey boxes
     // behind the text and the lists. Positions are relative to the section, so scrolling never
     // changes it; it is redrawn only when the section's layout changes.
