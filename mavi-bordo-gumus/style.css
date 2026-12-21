@@ -1351,7 +1351,6 @@ button.btn{border:0}
 .cg-ag i{font-style:normal;color:var(--muted)}
 .cg-logo .ic,.dlg-logo .ic{color:#8a9bad;filter:brightness(1.25)}
 .cg-logo .ic{width:60px;height:60px;stroke-width:1.2}
-@media (max-width:768px){.filters{grid-template-columns:repeat(5,auto)}.filter{padding:0 7px;font-size:12px}}
 /* photos with words on them: darker at the foot, so the burgundy half stays readable */
 .xp-hero .xp-photo:has(.xp-text)::after{background:linear-gradient(180deg,transparent 34%,rgba(6,12,28,.72) 68%,rgba(6,12,28,.94))}
 /* FAQ: the person stays inside the small frame before the photo opens */

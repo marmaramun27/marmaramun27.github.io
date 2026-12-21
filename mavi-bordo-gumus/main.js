@@ -74,8 +74,8 @@
       </div>
       ${c.about && !brief ? `<div class="dlg-about">${c.about.map(p => `<p>${esc(p)}</p>`).join('')}</div>` : ''}
       ${c.board ? `<div class="dlg-board"><p class="dlg-k">Board members</p><ul>${c.board.map(b => `<li>${esc(b)}</li>`).join('')}</ul></div>` : ''}
-      ${c.board || !(brief || (c.chairs && c.chairs.length)) ? '' : `<div class="dlg-chairs">
-        <p class="dlg-k">${c.chairs && c.chairs.length === 1 ? 'Chair' : 'Chairs'}</p>
+      ${c.board || !brief ? '' : `<div class="dlg-chairs">
+        <p class="dlg-k">Chairs</p>
         ${!(c.chairs && c.chairs.length) ? `<p class="dlg-soon">Coming soon</p>` : `<ul>${c.chairs.map(n => `<li><span class="chair-av" aria-hidden="true">${esc(n.split(' ').map(w => w[0]).join('').slice(0, 2))}</span><span>${esc(n)}</span></li>`).join('')}</ul>`}
       </div>`}
       ${brief ? `<div class="dlg-res">
@@ -222,7 +222,7 @@
   $$('[data-com-grid]').forEach(grid => {
     const key = grid.dataset.comGrid, set = DATA[key];
     if (!set) return;
-    const ORDER = { Beginner: 0, Intermediate: 1, Advanced: 2, Special: 3 };
+    const ORDER = { Beginner: 0, Intermediate: 1, Advanced: 2 };
     const list = set.items.map((c, i) => [c, i]).sort((a, b) => (ORDER[a[0].level] ?? 9) - (ORDER[b[0].level] ?? 9) || a[1] - b[1]);
     grid.innerHTML = list.map(([c, i], k) => `
       <article class="cg" data-lv="${c.level || ''}" style="--i:${k}">
@@ -232,7 +232,6 @@
           <span class="cg-n"><span class="wh">${esc(c.n)}</span></span>
           <span class="cg-full">${esc(c.full || '')}</span>
           <span class="cg-ag"><b>${c.open ? 'Open agenda' : 'Agenda item'}</b>${c.ag ? esc(c.ag) : '<i>To be announced</i>'}</span>
-          ${c.chairs && c.chairs.length ? `<span class="cg-chairs"><b>${c.chairs.length > 1 ? 'Chairs' : 'Chair'}</b>${c.chairs.map(esc).join('<br>')}</span>` : ''}
         </button>
         <div class="cg-act">
           ${c.guide ? `<a href="${c.guide}" target="_blank" rel="noopener">Study Guide</a>` : ''}
