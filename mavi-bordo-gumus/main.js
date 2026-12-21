@@ -61,7 +61,7 @@
     const logo = logoOf(c);
     dlgIn.innerHTML = `
       <div class="dlg-head">
-        <span class="dlg-logo">${logo ? `<img src="${logo}" alt="">` : icon('gavel')}</span>
+        <span class="dlg-logo">${logo ? `<img src="${logo}" alt="">` : icon(c.icon || 'gavel')}</span>
         <div>
           <p class="eyebrow">${esc(set.title)}</p>
           <h3 id="dlg-n"><span class="wh">${esc(c.n)}</span></h3>
@@ -70,7 +70,7 @@
       </div>
       <div class="dlg-ag">
         <p class="dlg-k">${c.open ? 'Open agenda' : 'Agenda item'}</p>
-        <p class="dlg-agt">${esc(c.ag)}</p>
+        <p class="${c.ag ? 'dlg-agt' : 'dlg-soon'}">${esc(c.ag || 'To be announced')}</p>
       </div>
       ${c.about && !brief ? `<div class="dlg-about">${c.about.map(p => `<p>${esc(p)}</p>`).join('')}</div>` : ''}
       ${c.board ? `<div class="dlg-board"><p class="dlg-k">Board members</p><ul>${c.board.map(b => `<li>${esc(b)}</li>`).join('')}</ul></div>` : ''}
@@ -222,19 +222,19 @@
   $$('[data-com-grid]').forEach(grid => {
     const key = grid.dataset.comGrid, set = DATA[key];
     if (!set) return;
-    const ORDER = { Beginner: 0, Intermediate: 1, Advanced: 2 };
+    const ORDER = { Beginner: 0, Intermediate: 1, Advanced: 2, Special: 3 };
     const list = set.items.map((c, i) => [c, i]).sort((a, b) => (ORDER[a[0].level] ?? 9) - (ORDER[b[0].level] ?? 9) || a[1] - b[1]);
     grid.innerHTML = list.map(([c, i], k) => `
       <article class="cg" data-lv="${c.level || ''}" style="--i:${k}">
         <button type="button" class="cg-main" data-com="${key}:${i}">
-          <span class="cg-logo"><img src="${c.logo}" alt="" loading="lazy"></span>
+          <span class="cg-logo">${logoOf(c) ? `<img src="${logoOf(c)}" alt="" loading="lazy">` : icon(c.icon || 'gavel')}</span>
           <span class="cg-lv">${esc(c.level || '')}</span>
           <span class="cg-n"><span class="wh">${esc(c.n)}</span></span>
           <span class="cg-full">${esc(c.full || '')}</span>
-          <span class="cg-ag"><b>${c.open ? 'Open agenda' : 'Agenda item'}</b>${esc(c.ag)}</span>
+          <span class="cg-ag"><b>${c.open ? 'Open agenda' : 'Agenda item'}</b>${c.ag ? esc(c.ag) : '<i>To be announced</i>'}</span>
         </button>
         <div class="cg-act">
-          <a href="${c.guide}" target="_blank" rel="noopener">Study Guide</a>
+          ${c.guide ? `<a href="${c.guide}" target="_blank" rel="noopener">Study Guide</a>` : ''}
           <button type="button" data-com="${key}:${i}">Details</button>
         </div>
       </article>`).join('');
@@ -254,6 +254,35 @@
     const sp = $('span', b), was = sp.textContent; sp.textContent = 'Copied';
     b.classList.add('is-done'); setTimeout(() => { sp.textContent = was; b.classList.remove('is-done'); }, 1800);
   }));
+
+  /* home page photos: a click opens the photo large, with previous / next */
+  $$('[data-gallery]').forEach(gal => {
+    const items = $$('button', gal), lb = $('#lb');
+    if (!lb) return;
+    const img = $('[data-lb-img]', lb), num = $('[data-lb-n]', lb);
+    let at = 0, sx = null;
+    const show = (k, swap) => {
+      at = (k + items.length) % items.length;
+      const t = $('img', items[at]);
+      img.src = t.src; img.alt = t.alt;
+      num.textContent = `${at + 1} / ${items.length}`;
+      if (swap) { img.classList.remove('swap'); void img.offsetWidth; img.classList.add('swap'); }
+    };
+    items.forEach((b, k) => b.addEventListener('click', () => { show(k); lb.showModal(); window.__lenis && window.__lenis.stop(); }));
+    lb.addEventListener('close', () => { window.__lenis && window.__lenis.start(); items[at].focus({ preventScroll: true }); });
+    lb.addEventListener('click', e => {
+      const step = e.target.closest('[data-lb-step]');
+      if (step) show(at + +step.dataset.lbStep, 1);
+      else if (e.target === lb || e.target.closest('[data-lb-close]')) lb.close();
+    });
+    lb.addEventListener('keydown', e => { if (e.key === 'ArrowRight') show(at + 1, 1); if (e.key === 'ArrowLeft') show(at - 1, 1); });
+    img.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+    img.addEventListener('touchend', e => {
+      if (sx === null) return;
+      const dx = e.changedTouches[0].clientX - sx; sx = null;
+      if (Math.abs(dx) > 50) show(at + (dx < 0 ? 1 : -1), 1);
+    });
+  });
 
   /* photo carousel with previous / next */
   $$('[data-carousel]').forEach(car => {
